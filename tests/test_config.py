@@ -20,9 +20,11 @@ def test_load_repo_apps_yml() -> None:
     assert restoid.app_id == "io.github.hddq.restoid"
     assert restoid.stable_count == 3
     assert restoid.beta_count == 1
+    assert restoid.exclude_apk_patterns == ("*universal*", "*standalone*")
 
     bluehop = by_repo["hddq/bluehop"]
     assert bluehop.app_id == "org.hddq.bluehop"
+    assert bluehop.exclude_apk_patterns == ("*universal*",)
     assert bluehop.metadata["Categories"] == ["Connectivity", "System"]
     assert bluehop.metadata["Changelog"] == "https://github.com/hddq/bluehop/releases"
 
