@@ -400,3 +400,90 @@ def test_resolve_repo_url_uses_config_and_repo_fallback(monkeypatch) -> None:
     monkeypatch.setenv("GITHUB_REPOSITORY_OWNER", "hddq")
     monkeypatch.setenv("GITHUB_REPOSITORY", "hddq/fdroid-repo")
     assert resolve_repo_url(cfg_default, None) == "https://hddq.github.io/fdroid-repo/repo"
+
+
+def test_build_fdroid_repo_rejects_duplicate_version_code(tmp_path: Path) -> None:
+    from unittest.mock import MagicMock
+
+    import pytest
+
+    from fdroid_repo.fdroid import FDroidBuildError
+    from fdroid_repo.models import (
+        ApkInfo,
+        AppConfig,
+        AppDefaults,
+        Config,
+        ParsedRelease,
+        ReleaseAsset,
+        RepoSettings,
+        SelectedReleases,
+        SemVer,
+    )
+
+    app = AppConfig(
+        repo="hddq/restoid",
+        app_id="io.github.hddq.restoid",
+        enabled=True,
+        stable_count=3,
+        beta_count=1,
+        include_apk_patterns=("*.apk",),
+        exclude_apk_patterns=("*universal*",),
+        fastlane_path="",
+        metadata_ref="latest_release",
+        tag_regex=AppDefaults.tag_regex,
+    )
+    rel = ParsedRelease(
+        tag_name="v1.0.0-beta.1",
+        version=SemVer(1, 0, 0, prerelease=("beta", 1)),
+        is_prerelease=True,
+        published_at="2026-12-03T04:00:00Z",
+        html_url="https://github.com/hddq/restoid/releases/tag/v1.0.0-beta.1",
+        apk_assets=(
+            ReleaseAsset(
+                name="app-standalone-arm64-v8a-release.apk",
+                download_url="https://example.com/app-standalone-arm64-v8a-release.apk",
+            ),
+            ReleaseAsset(
+                name="app-standard-arm64-v8a-release.apk",
+                download_url="https://example.com/app-standard-arm64-v8a-release.apk",
+            ),
+        ),
+    )
+    sel = SelectedReleases(app=app, stable=(), betas=(rel,), latest_stable=None)
+    cfg = Config(
+        repo=RepoSettings(name="hddq's repo", description="Desc", url="https://fdroid.hddq.org/repo"),
+        defaults=AppDefaults(),
+        apps=(app,),
+    )
+
+    client = MagicMock()
+    client.download_asset.side_effect = lambda _a, dest: (
+        dest.parent.mkdir(parents=True, exist_ok=True),
+        dest.write_bytes(b"fake-apk"),
+    )
+
+    with (
+        patch("fdroid_repo.fdroid.get_keystore_sha256_fingerprint", return_value="AABBCC"),
+        patch(
+            "fdroid_repo.fdroid.inspect_apk",
+            return_value=ApkInfo(
+                package_name="io.github.hddq.restoid",
+                version_code=351,
+                version_name="1.0.0-beta.1",
+                label="Restoid",
+            ),
+        ),
+        pytest.raises(FDroidBuildError, match="duplicate versionCode 351"),
+    ):
+        build_fdroid_repo(
+            config=cfg,
+            selections=[sel],
+            client=client,
+            work_dir=tmp_path / "work",
+            output_dir=tmp_path / "dist",
+            repo_url="https://fdroid.hddq.org/repo",
+            keystore_bytes=b"ks",
+            keystore_pass="kspass",
+            key_alias="fdroid",
+            key_pass="kpass",
+        )

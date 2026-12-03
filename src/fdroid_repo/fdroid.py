@@ -325,6 +325,7 @@ def build_fdroid_repo(
             # 1. Download APKs and inspect them with aapt2
             release_apk_infos: dict[str, list[ApkInfo]] = {}
             downloaded_files: list[tuple[str, Path, ApkInfo, str, str]] = []
+            seen_version_codes: dict[int, tuple[str, str]] = {}
             detected_app_id: str | None = app.app_id
             detected_label = ""
 
@@ -341,6 +342,15 @@ def build_fdroid_repo(
                             f"{app.repo} ({rel.tag_name}) APK {asset.name} has package "
                             f"'{info.package_name}', expected '{detected_app_id}'"
                         )
+                    if info.version_code in seen_version_codes:
+                        prev_tag, prev_name = seen_version_codes[info.version_code]
+                        raise FDroidBuildError(
+                            f"{app.repo}: duplicate versionCode {info.version_code} for "
+                            f"'{detected_app_id}' ({prev_tag}/{prev_name} and "
+                            f"{rel.tag_name}/{asset.name}); check include_apk_patterns / "
+                            "exclude_apk_patterns to select a single flavor"
+                        )
+                    seen_version_codes[info.version_code] = (rel.tag_name, asset.name)
                     if not detected_label and info.label:
                         detected_label = info.label
                     infos.append(info)

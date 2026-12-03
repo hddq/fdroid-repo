@@ -144,3 +144,58 @@ def test_select_releases_supports_two_part_tags() -> None:
     assert selected.latest_stable is not None
     assert str(selected.latest_stable.version) == "1.1.0"
     assert selected.warnings == ()
+
+
+def test_select_releases_restoid_standard_flavor_and_legacy_releases() -> None:
+    from pathlib import Path
+
+    from fdroid_repo.config import load_config
+
+    cfg = load_config(Path(__file__).resolve().parents[1] / "apps.yml")
+    restoid = next(app for app in cfg.apps if app.repo == "hddq/restoid")
+
+    flavored_assets = [
+        "app-standard-arm64-v8a-release.apk",
+        "app-standard-universal-release.apk",
+        "app-standard-x86_64-release.apk",
+        "app-standalone-arm64-v8a-release.apk",
+        "app-standalone-universal-release.apk",
+        "app-standalone-x86_64-release.apk",
+        "mapping-standard.txt.gz",
+        "mapping-standalone.txt.gz",
+        "SHA256SUMS.txt",
+    ]
+    releases = [
+        _gh_release("v1.0.0-beta.1", prerelease=True, assets=flavored_assets),
+        _gh_release("v0.10.0"),
+        _gh_release("v0.9.2"),
+        _gh_release("v0.9.1"),
+        _gh_release("v0.9.0"),
+    ]
+
+    selected = select_releases(restoid, releases)
+    assert [r.tag_name for r in selected.stable] == ["v0.10.0", "v0.9.2", "v0.9.1"]
+    assert [r.tag_name for r in selected.betas] == ["v1.0.0-beta.1"]
+    assert selected.latest_stable is not None
+    assert selected.latest_stable.tag_name == "v0.10.0"
+    assert [a.name for a in selected.betas[0].apk_assets] == [
+        "app-standard-arm64-v8a-release.apk",
+        "app-standard-x86_64-release.apk",
+    ]
+    assert [a.name for a in selected.stable[0].apk_assets] == [
+        "app-arm64-v8a-release.apk",
+        "app-x86_64-release.apk",
+    ]
+
+    # Once v1.0.0 stable ships with flavors, v1.0.0-beta.1 is dropped and older unflavored
+    # stables remain valid alongside it.
+    after_stable = select_releases(
+        restoid,
+        [_gh_release("v1.0.0", assets=flavored_assets), *releases],
+    )
+    assert [r.tag_name for r in after_stable.stable] == ["v1.0.0", "v0.10.0", "v0.9.2"]
+    assert after_stable.betas == ()
+    assert [a.name for a in after_stable.stable[0].apk_assets] == [
+        "app-standard-arm64-v8a-release.apk",
+        "app-standard-x86_64-release.apk",
+    ]

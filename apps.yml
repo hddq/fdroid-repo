@@ -26,10 +26,11 @@ defaults:
 apps:
   - repo: "hddq/restoid"
     app_id: "io.github.hddq.restoid"
-    # Optional per-app overrides:
-    # stable_count: 3
-    # beta_count: 1
-    # exclude_apk_patterns: ["*universal*"]
+    # Exclude universal APKs and the standalone flavor (bundles an in-app updater) so
+    # v1.0.0+ releases publish only the per-ABI standard APKs while keeping pre-1.0.0 releases.
+    exclude_apk_patterns:
+      - "*universal*"
+      - "*standalone*"
     metadata:
       Categories:
         - System
