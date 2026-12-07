@@ -392,6 +392,8 @@ def test_build_fdroid_repo_fetches_repo_icon_and_renders_landing(tmp_path: Path)
         )
 
     assert (output_dir / "repo" / "icons" / "icon.png").is_file()
+    assert (output_dir / "styles.css").is_file()
+    assert (output_dir / "app.js").is_file()
     landing = (output_dir / "index.html").read_text(encoding="utf-8")
     assert 'href="repo/icons/icon.png"' in landing
     assert 'src="repo/icons/icon.png"' in landing
