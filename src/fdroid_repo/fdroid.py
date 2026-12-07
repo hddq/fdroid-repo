@@ -15,7 +15,11 @@ from PIL import Image
 
 from fdroid_repo.fastlane import extract_fastlane_summary, transform_fastlane_to_fdroid
 from fdroid_repo.github_client import GitHubClient
-from fdroid_repo.html_index import render_landing_html, render_not_found_html
+from fdroid_repo.html_index import (
+    copy_landing_assets,
+    render_landing_html,
+    render_not_found_html,
+)
 from fdroid_repo.models import (
     ApkInfo,
     AppConfig,
@@ -494,6 +498,7 @@ def build_fdroid_repo(
             render_not_found_html(config.repo.name),
             encoding="utf-8",
         )
+        copy_landing_assets(output_dir)
 
         manifest = {
             "repo_name": config.repo.name,

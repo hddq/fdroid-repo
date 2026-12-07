@@ -210,7 +210,23 @@ def test_landing_html_uses_repo_subpath() -> None:
     assert 'src="repo/org.hddq.bluehop/en-US/icon.png"' in html_out
     assert 'rel="icon" type="image/png" href="repo/icons/icon.png"' in html_out
     assert 'class="repo-icon" src="repo/icons/icon.png"' in html_out
+    assert 'rel="stylesheet" href="styles.css"' in html_out
+    assert '<script src="app.js" defer></script>' in html_out
     assert "https://fdroid.hddq.org/repo" in html_out
+
+
+def test_copy_landing_assets_and_not_found_html(tmp_path: Path) -> None:
+    from fdroid_repo.html_index import copy_landing_assets, render_not_found_html
+
+    copy_landing_assets(tmp_path)
+    assert (tmp_path / "styles.css").is_file()
+    assert (tmp_path / "app.js").is_file()
+    assert ":root" in (tmp_path / "styles.css").read_text(encoding="utf-8")
+    assert "data-copy-text" in (tmp_path / "app.js").read_text(encoding="utf-8")
+
+    not_found = render_not_found_html("hddq's <repo>")
+    assert "404 Not Found" in not_found
+    assert "hddq&#x27;s &lt;repo&gt;" in not_found
 
 
 def test_prepare_repo_icon_converts_jpeg_to_png(tmp_path: Path) -> None:
@@ -376,6 +392,8 @@ def test_build_fdroid_repo_fetches_repo_icon_and_renders_landing(tmp_path: Path)
         )
 
     assert (output_dir / "repo" / "icons" / "icon.png").is_file()
+    assert (output_dir / "styles.css").is_file()
+    assert (output_dir / "app.js").is_file()
     landing = (output_dir / "index.html").read_text(encoding="utf-8")
     assert 'href="repo/icons/icon.png"' in landing
     assert 'src="repo/icons/icon.png"' in landing
