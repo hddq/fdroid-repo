@@ -2,24 +2,31 @@ from __future__ import annotations
 
 import html
 from datetime import UTC, datetime
+from importlib import resources
+from pathlib import Path
+from string import Template
 from urllib.parse import quote
 
 from fdroid_repo.models import BuiltAppSummary
 
+STATIC_ASSETS = ("styles.css", "app.js")
+
+
+def _load_template(name: str) -> Template:
+    content = resources.files("fdroid_repo").joinpath("templates", name).read_text(encoding="utf-8")
+    return Template(content)
+
+
+def copy_landing_assets(output_dir: Path) -> None:
+    templates_dir = resources.files("fdroid_repo").joinpath("templates")
+    for asset_name in STATIC_ASSETS:
+        content = templates_dir.joinpath(asset_name).read_text(encoding="utf-8")
+        (output_dir / asset_name).write_text(content, encoding="utf-8")
+
 
 def render_not_found_html(repo_name: str) -> str:
-    escaped_name = html.escape(repo_name)
-    return (
-        "<!DOCTYPE html>\n"
-        '<html lang="en"><head><meta charset="utf-8">'
-        '<meta name="viewport" content="width=device-width, initial-scale=1">'
-        '<meta name="color-scheme" content="light dark">'
-        '<meta name="robots" content="noindex">'
-        f"<title>404 Not Found — {escaped_name}</title></head>"
-        "<body><main><h1>404 Not Found</h1>"
-        f"<p>The requested path does not exist on {escaped_name}.</p>"
-        '<p><a href="/">Back to home</a></p></main></body></html>\n'
-    )
+    template = _load_template("404.html")
+    return template.substitute(repo_name=html.escape(repo_name))
 
 
 def render_landing_html(
@@ -62,6 +69,7 @@ def render_landing_html(
         fp_block = ""
         add_btn = ""
 
+    card_template = _load_template("app_card.html")
     cards_html: list[str] = []
     for app in apps:
         icon_html = (
@@ -92,190 +100,27 @@ def render_landing_html(
             app.summary or "Android application hosted in hddq's F-Droid repo."
         )
         cards_html.append(
-            f"""
-            <article class="card">
-              <div class="card-head">
-                {icon_html}
-                <div>
-                  <h2>{html.escape(app.display_name or app.app_id)}</h2>
-                  <p class="pkg">{html.escape(app.app_id)}</p>
-                </div>
-              </div>
-              <p class="summary">{summary_text}</p>
-              <div class="badges">{"".join(badges)}</div>
-              <p class="versions">Retained releases: <code>{versions_list or "none"}</code></p>
-              <div class="card-footer">{source_link}</div>
-            </article>
-            """
+            card_template.substitute(
+                icon_html=icon_html,
+                display_name=html.escape(app.display_name or app.app_id),
+                app_id=html.escape(app.app_id),
+                summary_text=summary_text,
+                badges_html="".join(badges),
+                versions_list=versions_list or "none",
+                source_link=source_link,
+            )
         )
 
     updated_utc = datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC")
-    return f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{escaped_name}</title>{favicon_tag}
-  <style>
-    :root {{
-      color-scheme: light dark;
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --border: #334155;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-fg: #082f49;
-      --stable-bg: #14532d;
-      --stable-fg: #bbf7d0;
-      --beta-bg: #78350f;
-      --beta-fg: #fde68a;
-    }}
-    @media (prefers-color-scheme: light) {{
-      :root {{
-        --bg: #f8fafc;
-        --surface: #ffffff;
-        --border: #e2e8f0;
-        --text: #0f172a;
-        --muted: #475569;
-        --accent: #0284c7;
-        --accent-fg: #ffffff;
-        --stable-bg: #dcfce7;
-        --stable-fg: #166534;
-        --beta-bg: #fef3c7;
-        --beta-fg: #92400e;
-      }}
-    }}
-    * {{ box-sizing: border-box; }}
-    body {{
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-    }}
-    .container {{ max-width: 900px; margin: 0 auto; padding: 2.5rem 1.25rem; }}
-    header {{
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 1.75rem;
-      margin-bottom: 2rem;
-    }}
-    .repo-head {{
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      margin-bottom: 1.25rem;
-    }}
-    .repo-icon {{
-      width: 64px;
-      height: 64px;
-      border-radius: 16px;
-      object-fit: cover;
-      flex-shrink: 0;
-    }}
-    h1 {{ margin: 0 0 0.35rem; font-size: 1.85rem; }}
-    .desc {{ margin: 0; color: var(--muted); }}
-    .actions {{ display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.25rem; }}
-    .btn {{
-      display: inline-block;
-      padding: 0.6rem 1rem;
-      border-radius: 10px;
-      font-weight: 600;
-      text-decoration: none;
-      border: 1px solid var(--border);
-      color: var(--text);
-      background: transparent;
-      cursor: pointer;
-      font-size: 0.95rem;
-    }}
-    .btn.primary {{
-      background: var(--accent); color: var(--accent-fg); border-color: transparent;
-    }}
-    .meta-row {{ margin-top: 0.65rem; font-size: 0.875rem; }}
-    .label {{
-      display: block; color: var(--muted); font-size: 0.78rem;
-      text-transform: uppercase; letter-spacing: 0.04em;
-    }}
-    code {{
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      word-break: break-all;
-    }}
-    .grid {{
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 1rem;
-    }}
-    .card {{
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 1.25rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-    }}
-    .card-head {{ display: flex; align-items: center; gap: 0.85rem; }}
-    .app-icon {{
-      width: 52px; height: 52px; border-radius: 12px;
-      object-fit: cover; flex-shrink: 0;
-    }}
-    .app-icon.placeholder {{
-      display: flex; align-items: center; justify-content: center;
-      background: var(--border); font-weight: 700; font-size: 0.8rem;
-    }}
-    .card h2 {{ margin: 0; font-size: 1.15rem; }}
-    .pkg {{
-      margin: 0; color: var(--muted); font-size: 0.8rem;
-      font-family: ui-monospace, monospace;
-    }}
-    .summary {{ margin: 0; font-size: 0.95rem; }}
-    .badges {{ display: flex; flex-wrap: wrap; gap: 0.4rem; }}
-    .badge {{
-      font-size: 0.75rem;
-      font-weight: 600;
-      padding: 0.2rem 0.55rem;
-      border-radius: 999px;
-      background: var(--border);
-    }}
-    .badge.stable {{ background: var(--stable-bg); color: var(--stable-fg); }}
-    .badge.beta {{ background: var(--beta-bg); color: var(--beta-fg); }}
-    .versions {{ margin: 0; font-size: 0.8rem; color: var(--muted); }}
-    .card-footer {{ margin-top: auto; font-size: 0.85rem; }}
-    .card-footer a {{ color: var(--accent); text-decoration: none; font-weight: 500; }}
-    footer {{ margin-top: 2rem; color: var(--muted); font-size: 0.8rem; text-align: center; }}
-  </style>
-</head>
-<body>
-  <main class="container">
-    <header>
-      <div class="repo-head">
-        {repo_icon_html}
-        <div>
-          <h1>{escaped_name}</h1>
-          <p class="desc">{escaped_desc}</p>
-        </div>
-      </div>
-      <div class="actions">
-        {add_btn}
-        <a class="btn" href="repo/index.html">Browse F-Droid Index</a>
-        <button class="btn" type="button"
-          onclick="navigator.clipboard.writeText('{escaped_url}')">Copy Repo URL</button>
-      </div>
-      <div class="meta-row">
-        <span class="label">Repository URL</span>
-        <code>{escaped_url}</code>
-      </div>
-      {fp_block}
-    </header>
-    <section class="grid">
-      {"".join(cards_html)}
-    </section>
-    <footer>
-      Last updated: {updated_utc}
-    </footer>
-  </main>
-</body>
-</html>
-"""
+    index_template = _load_template("index.html")
+    return index_template.substitute(
+        repo_name=escaped_name,
+        repo_description=escaped_desc,
+        repo_url=escaped_url,
+        favicon_tag=favicon_tag,
+        repo_icon_html=repo_icon_html,
+        add_btn=add_btn,
+        fp_block=fp_block,
+        cards_html="\n".join(cards_html),
+        updated_utc=updated_utc,
+    )

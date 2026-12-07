@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${repo_name}</title>${favicon_tag}
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <div class="repo-head">
+        ${repo_icon_html}
+        <div>
+          <h1>${repo_name}</h1>
+          <p class="desc">${repo_description}</p>
+        </div>
+      </div>
+      <div class="actions">
+        ${add_btn}
+        <a class="btn" href="repo/index.html">Browse F-Droid Index</a>
+        <button class="btn" type="button" data-copy-text="${repo_url}">Copy Repo URL</button>
+      </div>
+      <div class="meta-row">
+        <span class="label">Repository URL</span>
+        <code>${repo_url}</code>
+      </div>
+      ${fp_block}
+    </header>
+    <section class="grid">
+      ${cards_html}
+    </section>
+    <footer>
+      Last updated: ${updated_utc}
+    </footer>
+  </main>
+</body>
+</html>
