@@ -9,7 +9,7 @@ from urllib.parse import quote
 
 from fdroid_repo.models import BuiltAppSummary
 
-STATIC_ASSETS = ("styles.css", "app.js")
+STATIC_ASSETS = ("styles.css",)
 
 
 def _load_template(name: str) -> Template:
@@ -111,6 +111,7 @@ def render_landing_html(
             )
         )
 
+    app_count_label = f"{len(apps)} app" if len(apps) == 1 else f"{len(apps)} apps"
     updated_utc = datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC")
     index_template = _load_template("index.html")
     return index_template.substitute(
@@ -121,6 +122,7 @@ def render_landing_html(
         repo_icon_html=repo_icon_html,
         add_btn=add_btn,
         fp_block=fp_block,
+        app_count_label=app_count_label,
         cards_html="\n".join(cards_html),
         updated_utc=updated_utc,
     )

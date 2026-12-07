@@ -6,12 +6,18 @@
   <meta name="color-scheme" content="light dark">
   <meta name="robots" content="noindex">
   <title>404 Not Found — ${repo_name}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,400..800&family=Google+Sans+Code:wght@400..600&display=swap">
+  <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-  <main>
-    <h1>404 Not Found</h1>
-    <p>The requested path does not exist on ${repo_name}.</p>
-    <p><a href="/">Back to home</a></p>
+  <main class="container">
+    <section class="not-found">
+      <h1>404 Not Found</h1>
+      <p>The requested path does not exist on ${repo_name}.</p>
+      <a class="btn primary" href="/">Back to home</a>
+    </section>
   </main>
 </body>
 </html>

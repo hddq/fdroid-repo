@@ -20,7 +20,7 @@ fdroid-repo = "fdroid_repo.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-fdroid_repo = ["templates/*.html", "templates/*.css", "templates/*.js"]
+fdroid_repo = ["templates/*.html", "templates/*.css"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
