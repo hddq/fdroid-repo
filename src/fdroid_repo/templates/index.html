@@ -3,16 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <title>${repo_name}</title>${favicon_tag}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,400..800&family=Google+Sans+Code:wght@400..600&display=swap">
   <link rel="stylesheet" href="styles.css">
-  <script src="app.js" defer></script>
 </head>
 <body>
   <main class="container">
-    <header>
+    <header class="hero">
       <div class="repo-head">
         ${repo_icon_html}
-        <div>
+        <div class="hero-text">
           <h1>${repo_name}</h1>
           <p class="desc">${repo_description}</p>
         </div>
@@ -20,18 +23,25 @@
       <div class="actions">
         ${add_btn}
         <a class="btn" href="repo/index.html">Browse F-Droid Index</a>
-        <button class="btn" type="button" data-copy-text="${repo_url}">Copy Repo URL</button>
       </div>
-      <div class="meta-row">
-        <span class="label">Repository URL</span>
-        <code>${repo_url}</code>
+      <div class="meta-list">
+        <div class="meta-row">
+          <span class="label">Repository URL</span>
+          <code>${repo_url}</code>
+        </div>
+        ${fp_block}
       </div>
-      ${fp_block}
     </header>
-    <section class="grid">
-      ${cards_html}
+    <section aria-labelledby="apps-heading">
+      <div class="section-head">
+        <h2 id="apps-heading">Available Apps</h2>
+        <span class="count-pill">${app_count_label}</span>
+      </div>
+      <div class="grid">
+        ${cards_html}
+      </div>
     </section>
-    <footer>
+    <footer class="footer">
       Last updated: ${updated_utc}
     </footer>
   </main>
