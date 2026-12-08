@@ -211,9 +211,24 @@ def test_landing_html_uses_repo_subpath() -> None:
     assert 'rel="icon" type="image/png" href="repo/icons/icon.png"' in html_out
     assert 'class="repo-icon" src="repo/icons/icon.png"' in html_out
     assert 'rel="stylesheet" href="styles.css"' in html_out
-    assert "<script" not in html_out
-    assert "onclick=" not in html_out
     assert "https://fdroid.hddq.org/repo" in html_out
+
+    from html.parser import HTMLParser
+
+    class _NoJsParser(HTMLParser):
+        def __init__(self) -> None:
+            super().__init__()
+            self.tags: list[str] = []
+            self.attrs: list[str] = []
+
+        def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+            self.tags.append(tag.lower())
+            self.attrs.extend(name.lower() for name, _ in attrs)
+
+    parser = _NoJsParser()
+    parser.feed(html_out)
+    assert "script" not in parser.tags
+    assert not any(attr.startswith("on") for attr in parser.attrs)
 
 
 def test_copy_landing_assets_and_not_found_html(tmp_path: Path) -> None:
