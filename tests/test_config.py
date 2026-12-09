@@ -14,7 +14,7 @@ def test_load_repo_apps_yml() -> None:
     assert cfg.repo.icon == "https://github.com/hddq.png"
     assert cfg.defaults.stable_count == 3
     assert cfg.defaults.beta_count == 1
-    assert len(cfg.apps) >= 3
+    assert len(cfg.apps) >= 4
     by_repo = {app.repo: app for app in cfg.apps}
     restoid = by_repo["hddq/restoid"]
     assert restoid.app_id == "io.github.hddq.restoid"
@@ -35,6 +35,11 @@ def test_load_repo_apps_yml() -> None:
         quicklaunch.metadata["Changelog"]
         == "https://github.com/hddq/launcher3-quicklaunch/releases"
     )
+
+    dotfilter = by_repo["hddq/dotfilter"]
+    assert dotfilter.app_id == "org.hddq.dotfilter"
+    assert dotfilter.metadata["Categories"] == ["System"]
+    assert dotfilter.metadata["Changelog"] == "https://github.com/hddq/dotfilter/releases"
 
 
 def test_per_app_overrides(tmp_path: Path) -> None:

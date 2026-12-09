@@ -62,3 +62,14 @@ apps:
       SourceCode: https://github.com/hddq/launcher3-quicklaunch
       IssueTracker: https://github.com/hddq/launcher3-quicklaunch/issues
       Changelog: https://github.com/hddq/launcher3-quicklaunch/releases
+
+  - repo: "hddq/dotfilter"
+    app_id: "org.hddq.dotfilter"
+    metadata:
+      Categories:
+        - System
+      License: GPL-3.0-only
+      AuthorName: hddq
+      SourceCode: https://github.com/hddq/dotfilter
+      IssueTracker: https://github.com/hddq/dotfilter/issues
+      Changelog: https://github.com/hddq/dotfilter/releases
