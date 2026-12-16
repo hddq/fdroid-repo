@@ -200,6 +200,7 @@ def _render_cloudflare_worker(apk_urls: dict[str, str]) -> str:
         '          method: request.method === "HEAD" ? "HEAD" : "GET",\n'
         "          headers: upstreamHeaders,\n"
         '          redirect: "follow",\n'
+        "          cf: { cacheTtl: 0, cacheEverything: false },\n"
         "        });\n"
         "        if (upstream.status === 416) {\n"
         "          const headers = new Headers();\n"
@@ -222,7 +223,7 @@ def _render_cloudflare_worker(apk_urls: dict[str, str]) -> str:
         "          const val = upstream.headers.get(key);\n"
         "          if (val) headers.set(key, val);\n"
         "        }\n"
-        '        headers.set("Cache-Control", "public, max-age=3600");\n'
+        '        headers.set("Cache-Control", "private, no-store");\n'
         '        return new Response(request.method === "HEAD" ? null : upstream.body, {\n'
         "          status: upstream.status,\n"
         "          headers,\n"
