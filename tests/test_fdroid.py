@@ -27,6 +27,8 @@ def test_render_cloudflare_worker() -> None:
     assert 'request.headers.get("If-Range")' in worker_js
     assert "upstream.status === 416" in worker_js
     assert 'redirect: "follow"' in worker_js
+    assert "cf: { cacheTtl: 0, cacheEverything: false }" in worker_js
+    assert 'headers.set("Cache-Control", "private, no-store")' in worker_js
     assert "env.ASSETS.fetch(request)" in worker_js
 
 
